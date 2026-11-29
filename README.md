@@ -18,6 +18,27 @@ Tanpa file `.env`, aplikasi berjalan dalam **mode demo** dengan data contoh di `
 
 Mode demo hanya untuk pratinjau UI dan alur kerja. Untuk produksi, ikuti langkah berikut.
 
+### Project yang sudah terhubung
+
+Project Supabase sudah dibuat dan file `.env` sudah terisi:
+
+- Nama project: `berita-sekolah-harapan-bangsa`
+- Project ref: `iswboiaqptnnsstsjzzh`
+- Region: Singapore (`ap-southeast-1`)
+- URL: `https://iswboiaqptnnsstsjzzh.supabase.co`
+- Skema, RLS, bucket Storage, 5 kategori, 9 berita, dan 2 akun sudah di-seed.
+
+Akun Supabase Auth yang aktif:
+
+| Peran | Email | Kata sandi |
+| --- | --- | --- |
+| Editor / admin | `admin@harapanbangsa.sch.id` | `Harapan2026!` |
+| Penulis | `nadia@harapanbangsa.sch.id` | `Harapan2026!` |
+
+Kata sandi di atas hanya untuk mulai development. Ganti sebelum peluncuran. Aktifkan juga *Leaked Password Protection* di Supabase Dashboard → Authentication → Providers → Email.
+
+Satu peringatan advisor Supabase tetap ada untuk `increment_post_views`: fungsi ini sengaja `SECURITY DEFINER` agar pembaca anonim dapat menghitung pembacaan tanpa izin UPDATE langsung pada tabel `posts`.
+
 ## 2. Menghubungkan Supabase
 
 1. Buat project baru di [supabase.com](https://supabase.com).
@@ -102,7 +123,7 @@ supabase/schema.sql
 
 ## 5. Sebelum diluncurkan
 
-- Ganti nama sekolah, email Humas, alamat, dan semua berita contoh di `src/lib/demoData.js`, `index.html`, `README.md`, serta teks di halaman Home/About/Footer.
+- Ganti nama sekolah, email Humas, alamat, dan semua berita contoh di `src/lib/demoData.js`, `index.html`, `README.md`, serta teks di halaman Home/About/Footer. Jika mode Supabase aktif, ganti juga baris di tabel `public.posts`, `public.categories`, dan `public.profiles` serta akun Auth terkait.
 - Unggah foto sekolah yang sesungguhnya ke Supabase Storage (`news-images`) melalui panel redaksi, lalu hapus folder `public/images/` jika tidak dipakai.
 - Periksa kredit foto contoh di footer (juga tercatat di `assets/credits.json`). Foto-foto tersebut menggambarkan dunia sekolah secara umum, **bukan** foto SMA Harapan Bangsa yang sebenarnya.
 - SEO untuk WhatsApp/Instagram masih terbatas pada SPA murni. Untuk preview dinamis, tambahkan Prerender.io atau Cloudflare Worker di depan domain sesuai bagian 8 dokumen rancangan.

@@ -54,11 +54,15 @@ create or replace function public.current_role()
 returns text
 language sql
 stable
-security definer
+security invoker
 set search_path = ''
 as $$
   select role from public.profiles where id = (select auth.uid());
 $$;
+
+-- Hanya pengguna login yang perlu memanggil fungsi ini dari kebijakan RLS.
+revoke all on function public.current_role() from anon;
+grant execute on function public.current_role() to authenticated;
 
 create or replace function public.handle_new_user()
 returns trigger
@@ -82,6 +86,9 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Fungsi trigger tidak perlu bisa dipanggil lewat RPC.
+revoke all on function public.handle_new_user() from public, anon, authenticated;
 
 create or replace function public.set_updated_at()
 returns trigger
@@ -121,6 +128,8 @@ create trigger posts_guard_status
   before update on public.posts
   for each row execute function public.guard_post_status();
 
+revoke all on function public.guard_post_status() from public, anon, authenticated;
+
 -- Peran hanya dapat diubah admin.
 create or replace function public.guard_profile_role()
 returns trigger
@@ -141,6 +150,8 @@ create trigger profiles_guard_role
   before update on public.profiles
   for each row execute function public.guard_profile_role();
 
+revoke all on function public.guard_profile_role() from public, anon, authenticated;
+
 -- RPC aman untuk menambah pembacaan tanpa memberi akses UPDATE ke publik.
 create or replace function public.increment_post_views(p_post_id uuid)
 returns void
@@ -157,6 +168,11 @@ end;
 $$;
 
 grant execute on function public.increment_post_views(uuid) to anon, authenticated;
+
+-- SECURITY DEFINER sengaja dipertahankan: pembaca publik boleh menambah
+-- pembacaan berita terbit tanpa mendapat izin UPDATE langsung ke public.posts.
+comment on function public.increment_post_views(uuid) is
+  'Public view counter. SECURITY DEFINER is intentional: anonymous readers may increment published posts without UPDATE privileges on public.posts.';
 
 -- ------------------------------------------------------------
 -- 3. Row Level Security
